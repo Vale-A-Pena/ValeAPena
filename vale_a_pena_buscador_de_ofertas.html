@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vale a Pena? — Buscador de Ofertas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+            inter: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            vp: {
+              bg: '#080d18',
+              bg2: '#0b1220',
+              surface: '#0e1726',
+              surface2: '#131d31',
+              orange: '#ff6b00',
+              amber: '#ff9e00',
+              gold: '#ffbe3b',
+              cyan: '#22d3ee',
+              blue: '#0ea5e9',
+              green: '#10b981',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-main: #080d18;
+      --bg-surface: #0e1726;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --orange-primary: #ff6b00;
+      --orange-glow: rgba(255, 107, 0, 0.32);
+      --cyan-glow: rgba(34, 211, 238, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Fundo hero com brilho radial quente e azul/ciano sutil */
+    .hero-bg {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 107, 0, 0.20) 0%, rgba(255, 140, 0, 0.06) 32%, transparent 65%),
+        radial-gradient(circle at 12% 35%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 88% 30%, rgba(255, 158, 0, 0.10) 0%, transparent 45%),
+        linear-gradient(180deg, #070c16 0%, #0b1220 55%, #080d18 100%);
+    }
+
+    .text-gradient-orange {
+      background: linear-gradient(90deg, #ffbe3b 0%, #ff8c00 48%, #ff6200 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-orange-gradient {
+      background: linear-gradient(90deg, #ff9e00 0%, #ff6b00 100%);
+      box-shadow: 0 4px 18px rgba(255, 107, 0, 0.32);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-orange-gradient:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 6px 24px rgba(255, 107, 0, 0.48);
+      transform: translateY(-1px);
+    }
+    .btn-orange-gradient:active {
+      transform: translateY(0);
+    }
+
+    /* Barra de busca com borda laranja luminosa */
+    .search-glow {
+      border: 1.5px solid #ff7a18;
+      box-shadow: 0 0 0 1px rgba(255, 122, 24, 0.18), 0 0 26px rgba(255, 107, 0, 0.18);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .search-glow:focus-within {
+      border-color: #ffae2b;
+      box-shadow: 0 0 0 2px rgba(255, 174, 43, 0.25), 0 0 34px rgba(255, 107, 0, 0.3);
+    }
+
+    /* Card de oferta fiel à referência visual */
+    .offer-card {
+      background: linear-gradient(180deg, #10192b 0%, #0d1525 100%);
+      border: 1.5px solid rgba(255, 119, 0, 0.72);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 14px rgba(255, 107, 0, 0.12);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .offer-card:hover {
+      transform: translateY(-4px);
+      border-color: #ff9e00;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 122, 0, 0.28);
+    }
+
+    /* Grid responsivo de 5 colunas em telas largas */
+    .offers-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (min-width: 480px) {
+      .offers-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1024px) {
+      .offers-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1280px) {
+      .offers-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1480px) {
+      .offers-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    /* Scrollbar estilizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080d18;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23324d;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff6b00;
+    }
+
+    /* Esconde scrollbar nas categorias horizontais mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animação sutil para modais e toasts */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal {
+      animation: fadeInUp 0.2s ease-out forwards;
+    }
+
+    /* Linha gradiente no topo do rodapé */
+    .footer-glow-line {
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.55) 28%, rgba(255, 107, 0, 0.85) 68%, transparent 100%);
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500/30 selection:text-amber-200">
+
+  <!-- =================================================================
+       CABEÇALHO FIXO (NAVBAR GLASSMORPHISM)
+  ================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#0a101d]/95 backdrop-blur-md border-b border-white/[0.08]">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-[72px] gap-4">
+
+        <!-- Logo + Nome -->
+        <a href="#inicio" onclick="navigateSection('inicio', event)" class="flex items-center gap-3 shrink-0 group">
+          <!--
+            SLOT DA LOGO:
+            Para substituir pelo seu arquivo de imagem no GitHub Pages, troque o <svg> abaixo por:
+            <img src="logo.png" alt="Logo Vale a Pena?" class="w-11 h-11 rounded-full object-cover shadow-lg" />
+          -->
+          <div data-logo-slot="header" class="w-11 h-11 rounded-full shrink-0 transition-transform duration-200 group-hover:scale-105"></div>
+          <div class="flex flex-col leading-tight">
+            <span class="text-[18px] sm:text-[19px] font-extrabold tracking-tight text-white">
+              Vale a Pena<span class="text-[#ff9e00]">?</span>
+            </span>
+            <span class="text-[11px] font-medium text-slate-400 tracking-wide">
+              Buscador de Ofertas
+            </span>
+          </div>
+        </a>
+
+        <!-- Navegação Desktop -->
+        <nav class="hidden xl:flex items-center gap-6 text-[13.5px] font-medium text-slate-300" aria-label="Menu principal">
+          <button data-nav="inicio" onclick="navigateSection('inicio')" class="nav-link relative py-2 text-white border-b-2 border-[#ff6b00] transition-colors">
+            Início
+          </button>
+          <button data-nav="quentes" onclick="navigateSection('quentes')" class="nav-link py-2 border-b-2 border-transparent hover:text-white transition-colors">
+            Ofertas Quentes <span aria-hidden="true">🔥</span>
+          </button>
+          <button onclick="openModal('modal-cupons')" class="py-2 border-b-2 border-transparent hover:text-white transition-colors">
+            Cupons de Desconto
+          </button>
+          <button onclick="scrollToCategories()" class="py-2 border-b-2 border-transparent hover:text-white transition-colors">
+            Categorias
+          </button>
+          <button onclick="openModal('modal-vip')" class="py-2 border-b-2 border-transparent hover:text-white transition-colors flex items-center gap-1.5">
+            Grupos VIP
+            <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+          </button>
+          <button onclick="openModal('modal-alerta')" class="py-2 border-b-2 border-transparent hover:text-white transition-colors flex items-center gap-1.5">
+            Alerta de Preço
+            <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+        </nav>
+
+        <!-- Ações Direita -->
+        <div class="hidden sm:flex items-center gap-3 sm:gap-4 shrink-0">
+          <button onclick="openModal('modal-auth')" class="text-[13px] font-medium text-slate-300 hover:text-white transition-colors px-2 py-1.5">
+            Entrar / Cadastro
+          </button>
+          <button onclick="openFavoritesDrawer()" class="flex items-center gap-1.5 text-[13px] font-medium text-slate-200 hover:text-white transition-colors px-2.5 py-1.5 rounded-lg hover:bg-white/5">
+            <span>Favoritos</span>
+            <svg class="w-4 h-4 text-rose-500 fill-rose-500" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <span id="fav-badge" class="ml-0.5 min-w-[20px] h-5 px-1.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-amber-300 text-[11px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <a href="https://www.instagram.com/_vale.a.pena_/" target="_blank" rel="noopener noreferrer" class="btn-orange-gradient text-white text-[13px] font-bold px-4 py-2 rounded-lg flex items-center gap-2">
+            <span>Canal Instagram</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+        </div>
+
+        <!-- Botões Mobile (Favoritos + Hambúrguer) -->
+        <div class="flex xl:hidden items-center gap-2">
+          <button onclick="openFavoritesDrawer()" class="sm:hidden relative p-2 rounded-lg bg-white/5 border border-white/10 text-slate-200" aria-label="Abrir favoritos">
+            <svg class="w-5 h-5 text-rose-500 fill-rose-500" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <span id="fav-badge-mobile" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#ff6b00] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <button id="btn-mobile-menu" onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-white/5 border border-white/10 text-slate-200 hover:text-white" aria-label="Abrir menu">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden xl:hidden border-t border-white/[0.08] bg-[#0b1220] px-4 py-4 space-y-2">
+      <button onclick="navigateSection('inicio'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-white bg-orange-500/10 border border-orange-500/30">Início</button>
+      <button onclick="navigateSection('quentes'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">Ofertas Quentes 🔥</button>
+      <button onclick="openModal('modal-cupons'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">Cupons de Desconto</button>
+      <button onclick="scrollToCategories(); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">Categorias</button>
+      <button onclick="openModal('modal-vip'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">Grupos VIP</button>
+      <button onclick="openModal('modal-alerta'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">Alerta de Preço</button>
+      <div class="pt-2 border-t border-white/10 flex flex-col sm:hidden gap-2">
+        <button onclick="openModal('modal-auth'); toggleMobileMenu()" class="w-full px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 bg-white/5 border border-white/10">Entrar / Cadastro</button>
+        <a href="https://www.instagram.com/_vale.a.pena_/" target="_blank" rel="noopener noreferrer" class="btn-orange-gradient w-full px-3 py-2.5 rounded-lg text-sm font-bold text-white flex items-center justify-center gap-2">
+          <span>Canal Instagram (@_vale.a.pena_)</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================================
+       SEÇÃO HERO (BANNER PRINCIPAL)
+  ================================================================== -->
+  <section id="inicio" class="hero-bg relative overflow-hidden pt-12 pb-10 sm:pt-16 sm:pb-12 border-b border-white/[0.06]">
+    <!-- Decoração lateral esquerda: rota tracejada e avião -->
+    <svg class="hidden md:block pointer-events-none absolute left-0 top-6 w-[320px] h-[240px] opacity-30" viewBox="0 0 320 240" fill="none">
+      <path d="M-20 210 C 60 150, 120 120, 210 95" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 6" />
+      <g transform="translate(215,82) rotate(-18)">
+        <path d="M2 10 L18 4 L22 6 L14 11 L20 17 L16 18 L9 13 L4 15 L2 13 L5 11 L2 10Z" fill="#cbd5e1" opacity="0.65"/>
+      </g>
+    </svg>
+
+    <!-- Decoração lateral direita: rota tracejada e avião -->
+    <svg class="hidden md:block pointer-events-none absolute right-0 top-4 w-[360px] h-[260px] opacity-35" viewBox="0 0 360 260" fill="none">
+      <path d="M380 40 C 270 20, 230 130, 145 190" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="5 6" />
+      <g transform="translate(120,185) rotate(140)">
+        <path d="M2 10 L18 4 L22 6 L14 11 L20 17 L16 18 L9 13 L4 15 L2 13 L5 11 L2 10Z" fill="#cbd5e1" opacity="0.7"/>
+      </g>
+    </svg>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center">
+      <!-- Título Principal -->
+      <h1 class="text-[28px] sm:text-[40px] md:text-[46px] font-extrabold leading-[1.12] tracking-tight uppercase mb-4">
+        <span class="text-gradient-orange">Vale a Pena?</span>
+        <span class="text-white"> A gente busca as</span><br class="hidden sm:inline" />
+        <span class="text-white"> melhores ofertas pra você!</span>
+      </h1>
+
+      <!-- Subtítulo -->
+      <p class="text-[13.5px] sm:text-[15.5px] text-slate-300/90 max-w-3xl mx-auto mb-8 leading-relaxed">
+        Pesquise em tempo real nas maiores lojas do Brasil
+        <span class="text-amber-400 mx-1">•</span>
+        Amazon, Mercado Livre, Shopee, Magalu, Casas Bahia, AliExpress e mais
+      </p>
+
+      <!-- Barra de Busca -->
+      <form onsubmit="handleSearchSubmit(event)" class="max-w-3xl mx-auto flex flex-col sm:flex-row items-stretch gap-3">
+        <div class="search-glow flex-1 flex items-center bg-[#0d1526]/95 rounded-xl px-4 py-3 sm:py-0">
+          <svg class="w-5 h-5 text-slate-400 shrink-0 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="O que você está procurando hoje? Ex: iPhone 15, Air Fryer, Notebook, PS5, TV..."
+            class="w-full bg-transparent text-white placeholder-slate-400 text-[14px] sm:text-[15px] focus:outline-none py-1.5 sm:py-3.5"
+            autocomplete="off"
+          />
+          <button
+            id="btn-clear-search"
+            type="button"
+            onclick="clearSearch()"
+            class="hidden ml-2 p-1 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Limpar busca"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <button type="submit" class="btn-orange-gradient shrink-0 text-white font-extrabold text-[13.5px] sm:text-[14px] tracking-wide px-6 sm:px-7 py-3.5 rounded-xl flex items-center justify-center gap-2 uppercase">
+          <span>Buscar Ofertas</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </form>
+
+      <!-- Buscas populares -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-y-2 gap-x-3 text-[12.5px] sm:text-[13px] text-slate-400">
+        <span class="font-medium text-slate-400">Buscas populares:</span>
+        <button type="button" onclick="applyQuickSearch('iPhone 15')" class="hover:text-amber-300 text-slate-200 transition-colors flex items-center gap-1">🔥 <span>iPhone 15</span></button>
+        <span class="text-white/15 hidden sm:inline">|</span>
+        <button type="button" onclick="applyQuickSearch('Air Fryer')" class="hover:text-amber-300 text-slate-200 transition-colors flex items-center gap-1">🍳 <span>Air Fryer</span></button>
+        <span class="text-white/15 hidden sm:inline">|</span>
+        <button type="button" onclick="applyQuickSearch('PlayStation 5')" class="hover:text-amber-300 text-slate-200 transition-colors flex items-center gap-1">🎮 <span>PlayStation 5</span></button>
+        <span class="text-white/15 hidden sm:inline">|</span>
+        <button type="button" onclick="applyQuickSearch('Notebook')" class="hover:text-amber-300 text-slate-200 transition-colors flex items-center gap-1">💻 <span>Notebook</span></button>
+        <span class="text-white/15 hidden sm:inline">|</span>
+        <button type="button" onclick="applyQuickSearch('Tênis')" class="hover:text-amber-300 text-slate-200 transition-colors flex items-center gap-1">👟 <span>Tênis</span></button>
+        <span class="text-white/15 hidden sm:inline">|</span>
+        <button type="button" onclick="applyQuickSearch('Smart TV')" class="hover:text-amber-300 text-slate-200 transition-colors flex items-center gap-1">📺 <span>Smart TV</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       BARRA DE CATEGORIAS
+  ================================================================== -->
+  <section id="categorias-bar" class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+    <div class="bg-[#0d1526]/80 border border-white/[0.07] rounded-2xl p-2 flex items-center gap-2 overflow-x-auto no-scrollbar justify-start lg:justify-center">
+      <div id="categories-container" class="flex items-center gap-2 min-w-max">
+        <!-- Preenchido via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       CONTEÚDO PRINCIPAL (SIDEBAR + GRID DE OFERTAS)
+  ================================================================== -->
+  <main id="ofertas-section" class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- Botão Filtros Mobile -->
+      <div class="w-full flex lg:hidden items-center justify-between gap-3">
+        <button onclick="toggleMobileFilters()" class="flex items-center gap-2 bg-[#0e1726] border border-white/10 rounded-xl px-4 py-2.5 text-sm font-semibold text-white">
+          <svg class="w-4 h-4 text-[#ff9e00]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filtros Avançados
+          <span id="mobile-filter-count" class="hidden ml-1 px-1.5 py-0.5 text-[11px] rounded-full bg-[#ff6b00] text-white">0</span>
+        </button>
+        <span id="mobile-results-count" class="text-xs text-slate-400 font-medium"></span>
+      </div>
+
+      <!-- SIDEBAR ESQUERDA: FILTROS AVANÇADOS -->
+      <aside id="filters-sidebar" class="hidden lg:block w-full lg:w-[250px] xl:w-[265px] shrink-0 bg-[#0e1726] border border-white/[0.08] rounded-2xl p-5 lg:sticky lg:top-[88px]">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="text-[15px] font-bold text-white flex items-center gap-2">
+            Filtros Avançados
+          </h2>
+          <button id="btn-clear-filters" onclick="resetAllFilters()" class="hidden text-[11.5px] font-semibold text-amber-400 hover:text-amber-300 transition-colors">
+            Limpar
+          </button>
+        </div>
+
+        <!-- Lojas -->
+        <div class="mb-6">
+          <h3 class="text-[12.5px] font-semibold text-slate-300 mb-3">Lojas</h3>
+          <div id="filter-stores" class="space-y-2.5 text-[13px] text-slate-300">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- Desconto -->
+        <div class="mb-6">
+          <h3 class="text-[12.5px] font-semibold text-slate-300 mb-3">Desconto</h3>
+          <div id="filter-discounts" class="flex flex-wrap gap-2">
+            <button data-discount="20" onclick="toggleDiscount(20)" class="discount-pill px-3 py-1.5 rounded-full text-[12px] font-semibold border border-white/10 bg-[#131d31] text-slate-200 hover:border-orange-500/60 transition-all">20%+</button>
+            <button data-discount="40" onclick="toggleDiscount(40)" class="discount-pill px-3 py-1.5 rounded-full text-[12px] font-semibold border border-white/10 bg-[#131d31] text-slate-200 hover:border-orange-500/60 transition-all">40%+</button>
+            <button data-discount="60" onclick="toggleDiscount(60)" class="discount-pill px-3 py-1.5 rounded-full text-[12px] font-semibold border border-white/10 bg-[#131d31] text-slate-200 hover:border-orange-500/60 transition-all">60%+</button>
+          </div>
+        </div>
+
+        <!-- Faixas de Preço -->
+        <div class="mb-6">
+          <h3 class="text-[12.5px] font-semibold text-slate-300 mb-3">Faixas de Preço</h3>
+          <div id="filter-prices" class="space-y-2.5 text-[13px] text-slate-300">
+            <label class="flex items-center gap-2.5 cursor-pointer hover:text-white">
+              <input type="checkbox" value="0-200" onchange="togglePriceRange('0-200')" class="price-checkbox w-4 h-4 rounded border-slate-600 bg-[#131d31] text-[#ff6b00] accent-[#ff6b00]" />
+              <span>Até R$ 200</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer hover:text-white">
+              <input type="checkbox" value="200-1000" onchange="togglePriceRange('200-1000')" class="price-checkbox w-4 h-4 rounded border-slate-600 bg-[#131d31] text-[#ff6b00] accent-[#ff6b00]" />
+              <span>R$ 200 - R$ 1000</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer hover:text-white">
+              <input type="checkbox" value="1000-3000" onchange="togglePriceRange('1000-3000')" class="price-checkbox w-4 h-4 rounded border-slate-600 bg-[#131d31] text-[#ff6b00] accent-[#ff6b00]" />
+              <span>R$ 1000 - R$ 3000</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer hover:text-white">
+              <input type="checkbox" value="3000-999999" onchange="togglePriceRange('3000-999999')" class="price-checkbox w-4 h-4 rounded border-slate-600 bg-[#131d31] text-[#ff6b00] accent-[#ff6b00]" />
+              <span>Acima de R$ 3000</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Avaliação / Vale a Pena -->
+        <div>
+          <h3 class="text-[12.5px] font-semibold text-slate-300 mb-3">Avaliação / Vale a Pena</h3>
+          <div class="space-y-2.5 text-[13px] text-slate-300">
+            <label class="flex items-center gap-2.5 cursor-pointer hover:text-white">
+              <input type="checkbox" value="aprovado" onchange="toggleVerdict('aprovado')" class="verdict-checkbox w-4 h-4 rounded border-slate-600 bg-[#131d31] accent-[#ff6b00]" />
+              <span>Aprovado <span class="text-emerald-400">✓</span></span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer hover:text-white">
+              <input type="checkbox" value="super" onchange="toggleVerdict('super')" class="verdict-checkbox w-4 h-4 rounded border-slate-600 bg-[#131d31] accent-[#ff6b00]" />
+              <span>Super Desconto <span>🔥</span></span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer hover:text-white">
+              <input type="checkbox" value="historico" onchange="toggleVerdict('historico')" class="verdict-checkbox w-4 h-4 rounded border-slate-600 bg-[#131d31] accent-[#ff6b00]" />
+              <span>Preço Histórico</span>
+            </label>
+          </div>
+        </div>
+
+        <button onclick="toggleMobileFilters()" class="mt-6 w-full lg:hidden btn-orange-gradient text-white text-sm font-bold py-2.5 rounded-xl">
+          Aplicar Filtros
+        </button>
+      </aside>
+
+      <!-- ÁREA PRINCIPAL: TÍTULO + ABAS + GRID DE CARDS -->
+      <section class="flex-1 min-w-0 w-full">
+        <!-- Cabeçalho da Lista -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-[20px] sm:text-[22px] font-extrabold text-white tracking-tight flex items-center gap-2">
+              <span aria-hidden="true">🔥</span>
+              <span>Ofertas Verificadas do Dia</span>
+            </h2>
+            <span id="results-count" class="text-[12px] font-semibold px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-300">
+              15 ofertas
+            </span>
+            <button onclick="openModal('modal-json')" id="data-source-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-cyan-300 hover:bg-cyan-500/20 transition-colors">
+              Modo demonstração • pronto para ofertas.json
+            </button>
+          </div>
+
+          <!-- Abas de Ordenação -->
+          <div class="bg-[#0e1726] border border-white/[0.08] rounded-xl p-1 inline-flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
+            <button data-sort="quentes" onclick="setSort('quentes')" class="sort-tab shrink-0 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all bg-[#1e293b] text-white shadow">
+              Mais Quentes
+            </button>
+            <button data-sort="menor" onclick="setSort('menor')" class="sort-tab shrink-0 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all text-slate-400 hover:text-white">
+              Menor Preço
+            </button>
+            <button data-sort="recentes" onclick="setSort('recentes')" class="sort-tab shrink-0 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all text-slate-400 hover:text-white">
+              Mais Recentes
+            </button>
+            <button data-sort="cupons" onclick="setSort('cupons')" class="sort-tab shrink-0 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all text-slate-400 hover:text-white">
+              Cupons Ativos
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid de Cards -->
+        <div id="offers-grid" class="offers-grid">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="empty-state" class="hidden bg-[#0e1726] border border-white/[0.08] rounded-2xl p-10 text-center">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-3xl">🔎</div>
+          <h3 class="text-lg font-bold text-white mb-2">Nenhuma oferta encontrada com esses filtros</h3>
+          <p class="text-sm text-slate-400 mb-5">Tente buscar por outro produto ou limpar alguns filtros ativos.</p>
+          <button onclick="resetAllFilters()" class="btn-orange-gradient text-white text-sm font-bold px-6 py-2.5 rounded-xl">
+            Ver todas as ofertas
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =================================================================
+       RODAPÉ (COM DESTAQUE OBRIGATÓRIO DOS CEOS)
+  ================================================================== -->
+  <footer class="mt-14 bg-[#050911] relative">
+    <div class="footer-glow-line w-full"></div>
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <!-- Coluna 1: Marca -->
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div data-logo-slot="footer" class="w-12 h-12 rounded-full shrink-0"></div>
+            <div>
+              <div class="text-xl font-extrabold text-white">Vale a Pena<span class="text-[#ff9e00]">?</span></div>
+              <div class="text-xs text-slate-400">Buscador de Ofertas</div>
+            </div>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed max-w-sm">
+            Monitorando as maiores lojas do Brasil para você pagar menos. Ofertas selecionadas, histórico de preço e cupons verificados em um só lugar.
+          </p>
+        </div>
+
+        <!-- Coluna 2: Links Rápidos -->
+        <div>
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Links Rápidos</h3>
+          <ul class="space-y-2.5 text-sm text-slate-400">
+            <li><button onclick="scrollToCategories()" class="hover:text-amber-300 transition-colors">Categorias</button></li>
+            <li><button onclick="openModal('modal-cupons')" class="hover:text-amber-300 transition-colors">Cupons de Desconto</button></li>
+            <li><button onclick="openModal('modal-alerta')" class="hover:text-amber-300 transition-colors">Alerta de Preço</button></li>
+            <li><button onclick="openModal('modal-vip')" class="hover:text-amber-300 transition-colors">Grupos VIP (WhatsApp & Telegram)</button></li>
+          </ul>
+        </div>
+
+        <!-- Coluna 3: Transparência & Ajuda -->
+        <div>
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Transparência & Ajuda</h3>
+          <ul class="space-y-2.5 text-sm text-slate-400">
+            <li><button onclick="openModal('modal-como-funciona')" class="hover:text-amber-300 transition-colors">Como funciona o Vale a Pena?</button></li>
+            <li><button onclick="openModal('modal-json')" class="hover:text-cyan-300 transition-colors">API / Modelo <code class="text-cyan-300 bg-cyan-500/10 px-1.5 py-0.5 rounded">ofertas.json</code></button></li>
+            <li>
+              <a href="https://www.instagram.com/_vale.a.pena_/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:text-amber-300 transition-colors text-amber-300/90 font-semibold">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                <span>@_vale.a.pena_</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Destaque Obrigatório dos CEOs -->
+      <div class="mt-10 pt-6 border-t border-white/[0.08] flex flex-col items-center text-center gap-3">
+        <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-orange-500/10 via-amber-500/15 to-orange-500/10 border border-orange-500/35 text-sm sm:text-base font-extrabold tracking-wide text-white shadow-lg">
+          <span class="w-2 h-2 rounded-full bg-[#ff9e00]"></span>
+          <span>CEOS: Leonardo Schneider Tomaz, Leandro Tomaz</span>
+          <span class="w-2 h-2 rounded-full bg-[#22d3ee]"></span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">
+          © 2026 Vale a Pena? Buscador de Ofertas. Todos os direitos reservados.
+        </p>
+        <p class="text-[11px] text-slate-500 max-w-2xl">
+          Aviso: Os preços e condições exibidos nesta versão de demonstração são ilustrativos e podem variar conforme a loja parceira. Alguns links podem ser links de afiliados sem custo adicional para você.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =================================================================
+       MODAIS & GAVETAS
+  ================================================================== -->
+
+  <!-- Modal Detalhes da Oferta -->
+  <div id="modal-detalhes" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-detalhes')">
+    <div class="animate-modal bg-[#0e1726] border border-orange-500/40 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div id="modal-detalhes-content" class="p-6"></div>
+    </div>
+  </div>
+
+  <!-- Modal Cupons de Desconto -->
+  <div id="modal-cupons" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-cupons')">
+    <div class="animate-modal bg-[#0e1726] border border-white/10 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl p-6">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="text-xl font-extrabold text-white">🎟️ Cupons de Desconto Ativos</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Clique para copiar o código e aplicar no carrinho da loja.</p>
+        </div>
+        <button onclick="closeModal('modal-cupons')" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">✕</button>
+      </div>
+      <div id="cupons-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+    </div>
+  </div>
+
+  <!-- Modal Alerta de Preço -->
+  <div id="modal-alerta" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-alerta')">
+    <div class="animate-modal bg-[#0e1726] border border-white/10 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-xl font-extrabold text-white">🔔 Criar Alerta de Preço</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Salve o produto desejado e seu preço-alvo localmente.</p>
+        </div>
+        <button onclick="closeModal('modal-alerta')" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">✕</button>
+      </div>
+      <form onsubmit="handleAlertSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Produto desejado</label>
+          <input id="alert-product" required type="text" placeholder="Ex: iPhone 15 128GB" class="w-full bg-[#131d31] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Preço-alvo (R$)</label>
+            <input id="alert-price" required type="number" min="1" step="0.01" placeholder="Ex: 3999" class="w-full bg-[#131d31] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">E-mail ou WhatsApp</label>
+            <input id="alert-contact" required type="text" placeholder="(47) 99999-9999 ou e-mail" class="w-full bg-[#131d31] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+          </div>
+        </div>
+        <button type="submit" class="btn-orange-gradient w-full text-white font-bold text-sm py-3 rounded-xl">
+          Salvar Alerta de Preço
+        </button>
+      </form>
+      <div class="mt-6 pt-5 border-t border-white/10">
+        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">Seus Alertas Salvos</h4>
+        <div id="alerts-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Grupos VIP -->
+  <div id="modal-vip" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-vip')">
+    <div class="animate-modal bg-[#0e1726] border border-white/10 rounded-2xl max-w-xl w-full shadow-2xl p-6">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="text-xl font-extrabold text-white">⭐ Grupos VIP Vale a Pena?</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Receba ofertas relâmpago antes de acabar o estoque.</p>
+        </div>
+        <button onclick="closeModal('modal-vip')" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">✕</button>
+      </div>
+      <!-- Destaque Instagram Oficial -->
+      <div class="mb-4 bg-gradient-to-r from-orange-500/15 via-amber-500/10 to-pink-500/15 border border-orange-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3 text-center sm:text-left">
+          <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-tr from-[#ff6b00] via-[#ff9e00] to-[#e1306c] flex items-center justify-center text-white shadow">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold text-white">Instagram Oficial <span class="text-amber-300">@_vale.a.pena_</span></div>
+            <div class="text-xs text-slate-300">Stories diários com achadinhos e cupons exclusivos.</div>
+          </div>
+        </div>
+        <a href="https://www.instagram.com/_vale.a.pena_/" target="_blank" rel="noopener noreferrer" class="btn-orange-gradient shrink-0 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl">
+          Seguir agora →
+        </a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-[#131d31] border border-emerald-500/30 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-2xl mb-3">💬</div>
+            <h4 class="font-bold text-white text-base mb-1">WhatsApp VIP</h4>
+            <ul class="text-xs text-slate-300 space-y-1.5 mt-2">
+              <li>✓ Alertas instantâneos no celular</li>
+              <li>✓ Cupons relâmpago verificados</li>
+              <li>✓ Zero spam (só administradores postam)</li>
+            </ul>
+          </div>
+          <button onclick="showToast('Link do grupo WhatsApp VIP configurável no código!')" class="mt-5 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2.5 rounded-xl transition-colors">
+            Entrar no WhatsApp VIP →
+          </button>
+        </div>
+        <div class="bg-[#131d31] border border-sky-500/30 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-2xl mb-3">✈️</div>
+            <h4 class="font-bold text-white text-base mb-1">Telegram VIP</h4>
+            <ul class="text-xs text-slate-300 space-y-1.5 mt-2">
+              <li>✓ Histórico completo pesquisável</li>
+              <li>✓ Bugs e erros de preço rápidos</li>
+              <li>✓ Notificações sem limite de membros</li>
+            </ul>
+          </div>
+          <button onclick="showToast('Link do canal Telegram VIP configurável no código!')" class="mt-5 w-full bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs py-2.5 rounded-xl transition-colors">
+            Entrar no Telegram VIP →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Instagram -->
+  <div id="modal-instagram" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-instagram')">
+    <div class="relative animate-modal bg-[#0e1726] border border-orange-500/40 rounded-2xl max-w-md w-full shadow-2xl p-6 text-center">
+      <button onclick="closeModal('modal-instagram')" class="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-[#ff6b00] via-[#ff9e00] to-[#e1306c] flex items-center justify-center text-white shadow-lg">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </div>
+      <h3 class="text-xl font-extrabold text-white mb-1">@_vale.a.pena_</h3>
+      <p class="text-sm text-slate-300 mb-5">Acompanhe stories diários com achadinhos, passagens baratas e cupons exclusivos do <strong class="text-amber-300">Vale a Pena?</strong></p>
+      <a href="https://www.instagram.com/_vale.a.pena_/" target="_blank" rel="noopener noreferrer" class="btn-orange-gradient block w-full text-white font-bold text-sm py-3 rounded-xl">
+        Abrir Instagram Oficial →
+      </a>
+    </div>
+  </div>
+
+  <!-- Modal Entrar / Cadastro -->
+  <div id="modal-auth" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-auth')">
+    <div class="animate-modal bg-[#0e1726] border border-white/10 rounded-2xl max-w-md w-full shadow-2xl p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-lg font-extrabold text-white">Sua conta Vale a Pena?</h3>
+        <button onclick="closeModal('modal-auth')" class="p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-1 bg-[#131d31] p-1 rounded-xl mb-5">
+        <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 text-xs font-bold rounded-lg bg-[#ff6b00] text-white">Entrar</button>
+        <button id="auth-tab-signup" onclick="switchAuthTab('signup')" class="py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white">Cadastro</button>
+      </div>
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+        <div id="auth-name-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Nome completo</label>
+          <input type="text" placeholder="Seu nome" class="w-full bg-[#131d31] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">E-mail</label>
+          <input required type="email" placeholder="voce@exemplo.com" class="w-full bg-[#131d31] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Senha</label>
+          <input required type="password" placeholder="••••••••" class="w-full bg-[#131d31] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+        </div>
+        <button id="auth-submit-btn" type="submit" class="btn-orange-gradient w-full text-white font-bold text-sm py-3 rounded-xl">Entrar</button>
+        <p class="text-[11px] text-center text-slate-500">Modo demonstração (pronto para conectar com autenticação real).</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Como Funciona -->
+  <div id="modal-como-funciona" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-como-funciona')">
+    <div class="animate-modal bg-[#0e1726] border border-white/10 rounded-2xl max-w-lg w-full shadow-2xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-extrabold text-white">Como funciona o Vale a Pena?</h3>
+        <button onclick="closeModal('modal-como-funciona')" class="p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <p><strong class="text-amber-300">1. Busca inteligente:</strong> Comparamos preços nas maiores lojas do Brasil (Amazon, Mercado Livre, Shopee, Magalu, Casas Bahia e AliExpress).</p>
+        <p><strong class="text-emerald-400">2. Veredito de preço:</strong> Cada oferta recebe um selo objetivo (<em>Vale Muito</em>, <em>Preço Histórico</em>, <em>Super Oferta</em> ou <em>Barato</em>) comparando o valor atual com o histórico recente.</p>
+        <p><strong class="text-cyan-300">3. Atualização automática:</strong> No GitHub Pages, o site lê automaticamente o arquivo <code class="bg-white/10 px-1.5 py-0.5 rounded">ofertas.json</code>, que pode ser atualizado por um script ou GitHub Actions.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Modelo API / ofertas.json -->
+  <div id="modal-json" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-json')">
+    <div class="animate-modal bg-[#0e1726] border border-cyan-500/30 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl p-6">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Estrutura <code class="text-cyan-300">ofertas.json</code></h3>
+          <p class="text-xs text-slate-400">Coloque esse arquivo na raiz do repositório para alimentar o site automaticamente via GitHub Actions.</p>
+        </div>
+        <button onclick="closeModal('modal-json')" class="p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <pre id="json-preview" class="bg-[#070c16] border border-white/10 rounded-xl p-4 text-[11.5px] text-cyan-200 overflow-x-auto leading-relaxed font-mono"></pre>
+      <div class="mt-4 flex flex-wrap gap-3 justify-end">
+        <button onclick="copySampleJson()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition-colors">
+          Copiar JSON
+        </button>
+        <button onclick="downloadSampleJson()" class="btn-orange-gradient px-4 py-2 rounded-xl text-xs font-bold text-white">
+          Baixar ofertas.json
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gaveta Lateral de Favoritos -->
+  <div id="drawer-favoritos" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex justify-end" onclick="closeFavoritesOnBackdrop(event)">
+    <div class="bg-[#0e1726] border-l border-white/10 w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">❤️</span>
+          <h3 class="text-lg font-extrabold text-white">Seus Favoritos</h3>
+        </div>
+        <button onclick="closeFavoritesDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">✕</button>
+      </div>
+      <div id="favorites-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+      <div class="p-4 border-t border-white/10 flex items-center justify-between">
+        <button onclick="clearFavorites()" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Limpar todos</button>
+        <button onclick="closeFavoritesDrawer()" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-white hover:bg-white/15">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container de Toasts -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =================================================================
+       JAVASCRIPT (DADOS, SVG VETORIAIS, FILTROS, MODAIS E STORAGE)
+  ================================================================== -->
+  <script>
+    // 1) Logo SVG Circular fiel à identidade visual (Imagem 1)
+    function getLogoSVG(sizeClass = 'w-11 h-11') {
+      const uid = Math.random().toString(36).slice(2, 7);
+      return `
+        <svg class="${sizeClass} block" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Vale a Pena?">
+          <defs>
+            <linearGradient id="ring-${uid}" x1="0%" y1="30%" x2="100%" y2="70%">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="35%" stop-color="#0ea5e9"/>
+              <stop offset="55%" stop-color="#ff6b00"/>
+              <stop offset="100%" stop-color="#ffae00"/>
+            </linearGradient>
+            <radialGradient id="bg-${uid}" cx="58%" cy="34%" r="72%">
+              <stop offset="0%" stop-color="#ff7a00" stop-opacity="0.45"/>
+              <stop offset="45%" stop-color="#0d233a"/>
+              <stop offset="100%" stop-color="#040912"/>
+            </radialGradient>
+            <linearGradient id="sun-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffbe26"/>
+              <stop offset="100%" stop-color="#ff5500"/>
+            </linearGradient>
+            <linearGradient id="pena-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffe047"/>
+              <stop offset="60%" stop-color="#ff9900"/>
+              <stop offset="100%" stop-color="#ff5e00"/>
+            </linearGradient>
+          </defs>
+          <!-- Círculo base -->
+          <circle cx="100" cy="100" r="95" fill="url(#bg-${uid})" stroke="url(#ring-${uid})" stroke-width="5.5"/>
+          <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+          <!-- Sol laranja -->
+          <circle cx="110" cy="70" r="42" fill="url(#sun-${uid})"/>
+          <!-- Checkmark preto espesso estilo pincelada -->
+          <path d="M84 44 L102 68 L138 22" fill="none" stroke="#0b0f14" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Trilha tracejada + Avião -->
+          <path d="M138 72 Q154 76 164 56" fill="none" stroke="#111827" stroke-width="2" stroke-dasharray="3.5 3.5"/>
+          <g transform="translate(154,39) rotate(-25)">
+            <path d="M0 7 L14 2 L16 4 L10 8 L14 13 L11 14 L6 10 L2 11 L0 9 L3 8 Z" fill="#0b0f14"/>
+          </g>
+          <!-- Texto Vale -->
+          <text x="95" y="103" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-style="italic" font-size="50" style="filter: drop-shadow(0 3px 4px rgba(0,0,0,0.85));">Vale</text>
+          <!-- Texto a -->
+          <text x="96" y="124" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-style="italic" font-size="22" style="filter: drop-shadow(0 2px 3px rgba(0,0,0,0.8));">a</text>
+          <!-- Texto Pena? -->
+          <text x="103" y="160" text-anchor="middle" fill="url(#pena-${uid})" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-style="italic" font-size="45" style="filter: drop-shadow(0 3px 4px rgba(0,0,0,0.85));">Pena?</text>
+          <!-- Pincelada abaixo de Pena? -->
+          <path d="M56 172 Q100 163 138 168" fill="none" stroke="url(#pena-${uid})" stroke-width="5.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    // 2) Ilustrações SVG vetoriais limpas dos produtos (sobre fundo branco)
+    function getProductSVG(type) {
+      const svgs = {
+        iphone: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="136" rx="44" ry="7" fill="#e2e8f0"/>
+          <rect x="48" y="16" width="54" height="112" rx="11" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+          <rect x="54" y="24" width="22" height="24" rx="6" fill="#0f172a"/>
+          <circle cx="61" cy="31" r="4.5" fill="#334155"/><circle cx="61" cy="31" r="2" fill="#0f172a"/>
+          <circle cx="69" cy="41" r="4.5" fill="#334155"/><circle cx="69" cy="41" r="2" fill="#0f172a"/>
+          <rect x="82" y="16" width="52" height="112" rx="11" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+          <rect x="86" y="20" width="44" height="104" rx="8" fill="#dbeafe"/>
+          <path d="M86 58 Q108 38 130 62 L130 124 L86 124 Z" fill="#60a5fa" opacity="0.55"/>
+          <rect x="100" y="23" width="16" height="4.5" rx="2.2" fill="#0f172a"/>
+        </svg>`,
+        airfryer: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="134" rx="42" ry="8" fill="#e2e8f0"/>
+          <path d="M58 24 C58 14, 122 14, 122 24 L128 112 C128 124, 114 130, 90 130 C66 130, 52 124, 52 112 Z" fill="#1e293b"/>
+          <path d="M58 24 C58 16, 122 16, 122 24 L120 42 C120 46, 60 46, 60 42 Z" fill="#cbd5e1"/>
+          <circle cx="90" cy="30" r="8" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="74" y="54" width="32" height="16" rx="4" fill="#0f172a"/>
+          <text x="90" y="66" text-anchor="middle" fill="#ff9e00" font-size="10" font-weight="bold" font-family="monospace">200°</text>
+          <path d="M62 82 L118 82 L115 118 C115 123, 65 123, 65 118 Z" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+          <rect x="82" y="84" width="16" height="32" rx="6" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+        </svg>`,
+        ps5: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="134" rx="58" ry="7" fill="#e2e8f0"/>
+          <path d="M54 24 C66 18, 86 18, 92 26 L94 128 L52 128 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <path d="M64 26 L84 26 L82 128 L68 128 Z" fill="#0f172a"/>
+          <path d="M68 28 L71 28 L71 78 L68 78 Z" fill="#38bdf8"/>
+          <path d="M84 26 L98 22 C102 22, 102 128, 98 128 L82 128 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+          <g transform="translate(96, 86)">
+            <path d="M8 22 C10 8, 22 6, 30 6 C38 6, 50 8, 52 22 C54 32, 48 40, 42 36 L38 28 L22 28 L18 36 C12 40, 6 32, 8 22 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+            <path d="M18 22 L42 22 L38 28 L22 28 Z" fill="#1e293b"/>
+            <circle cx="18" cy="16" r="2.5" fill="#475569"/>
+            <circle cx="42" cy="16" r="2.5" fill="#475569"/>
+          </g>
+        </svg>`,
+        tv: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="134" rx="60" ry="6" fill="#e2e8f0"/>
+          <rect x="20" y="24" width="140" height="86" rx="4" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+          <defs>
+            <linearGradient id="tvscr" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="50%" stop-color="#ec4899"/>
+              <stop offset="100%" stop-color="#06b6d4"/>
+            </linearGradient>
+          </defs>
+          <rect x="24" y="28" width="132" height="78" rx="2" fill="url(#tvscr)"/>
+          <polygon points="24,106 82,42 128,106" fill="#0f172a" opacity="0.22"/>
+          <text x="90" y="72" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" font-family="Plus Jakarta Sans, sans-serif" opacity="0.9">4K UHD</text>
+          <path d="M46 110 L36 130 M134 110 L144 130" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+        headphone: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="134" rx="42" ry="6" fill="#e2e8f0"/>
+          <path d="M52 84 C52 28, 128 28, 128 84" fill="none" stroke="#1e293b" stroke-width="11" stroke-linecap="round"/>
+          <path d="M62 42 C78 30, 102 30, 118 42" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+          <rect x="38" y="76" width="24" height="44" rx="11" fill="#0f172a" stroke="#334155" stroke-width="2" transform="rotate(-12 50 98)"/>
+          <rect x="118" y="76" width="24" height="44" rx="11" fill="#0f172a" stroke="#334155" stroke-width="2" transform="rotate(12 130 98)"/>
+          <rect x="52" y="80" width="8" height="36" rx="4" fill="#334155" transform="rotate(-12 56 98)"/>
+          <rect x="120" y="80" width="8" height="36" rx="4" fill="#334155" transform="rotate(12 124 98)"/>
+        </svg>`,
+        notebook: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="132" rx="64" ry="6" fill="#e2e8f0"/>
+          <rect x="34" y="28" width="112" height="72" rx="6" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+          <rect x="40" y="34" width="100" height="60" rx="2" fill="#1e293b"/>
+          <path d="M40 94 L140 34 L140 94 Z" fill="#ff6b00" opacity="0.35"/>
+          <path d="M22 100 L158 100 L148 118 C146 122, 34 122, 32 118 Z" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="76" y="106" width="28" height="7" rx="2" fill="#1e293b"/>
+        </svg>`,
+        flight: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <circle cx="90" cy="72" r="46" fill="#e0f2fe"/>
+          <path d="M42 96 Q90 36 138 64" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="5 5"/>
+          <g transform="translate(88,42) rotate(-18)">
+            <path d="M0 16 L36 6 L44 10 L26 20 L38 34 L30 36 L16 24 L6 28 L0 24 L8 20 Z" fill="#ff6b00"/>
+          </g>
+          <rect x="34" y="106" width="112" height="26" rx="8" fill="#0f172a"/>
+          <text x="90" y="123" text-anchor="middle" fill="#ffbe3b" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">IDA &amp; VOLTA • FLEX</text>
+        </svg>`,
+        sneaker: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="126" rx="64" ry="7" fill="#e2e8f0"/>
+          <path d="M26 98 C30 78, 52 72, 66 54 C74 44, 88 52, 102 68 C118 82, 144 82, 152 94 L154 106 L24 106 Z" fill="#1e293b"/>
+          <path d="M22 104 L156 104 C158 112, 152 118, 140 118 L34 118 C24 118, 18 112, 22 104 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+          <path d="M72 78 L112 96" stroke="#ff6b00" stroke-width="6" stroke-linecap="round"/>
+          <path d="M84 68 L120 88" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+        monitor: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="134" rx="48" ry="6" fill="#e2e8f0"/>
+          <rect x="26" y="24" width="128" height="78" rx="6" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+          <rect x="31" y="29" width="118" height="68" rx="3" fill="#0f172a"/>
+          <circle cx="90" cy="63" r="24" fill="#0ea5e9" opacity="0.25"/>
+          <text x="90" y="68" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="800" font-family="monospace">165Hz</text>
+          <rect x="82" y="102" width="16" height="22" fill="#1e293b"/>
+          <path d="M58 124 L122 124 L116 132 L64 132 Z" fill="#334155"/>
+        </svg>`,
+        coffee: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="134" rx="46" ry="6" fill="#e2e8f0"/>
+          <rect x="54" y="26" width="72" height="98" rx="14" fill="#1e293b"/>
+          <rect x="64" y="34" width="52" height="26" rx="8" fill="#ef4444"/>
+          <rect x="74" y="72" width="32" height="28" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <path d="M106 78 C114 78, 114 92, 106 92" fill="none" stroke="#f8fafc" stroke-width="3"/>
+          <rect x="46" y="114" width="88" height="14" rx="5" fill="#0f172a"/>
+        </svg>`,
+        ssd: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="116" rx="64" ry="8" fill="#e2e8f0"/>
+          <g transform="rotate(-12 90 74)">
+            <rect x="24" y="54" width="132" height="38" rx="4" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+            <rect x="36" y="60" width="22" height="26" rx="2" fill="#1e293b"/>
+            <rect x="66" y="60" width="58" height="26" rx="2" fill="#ff6b00"/>
+            <text x="95" y="77" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="monospace">1TB NVMe</text>
+            <rect x="148" y="60" width="8" height="26" fill="#facc15"/>
+          </g>
+        </svg>`,
+        galaxy: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="136" rx="42" ry="7" fill="#e2e8f0"/>
+          <rect x="60" y="16" width="60" height="114" rx="10" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+          <rect x="64" y="20" width="52" height="106" rx="7" fill="#0f172a"/>
+          <circle cx="75" cy="34" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="75" cy="50" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="75" cy="66" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="94" y="114" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700" font-family="sans-serif">5G</text>
+        </svg>`,
+        coffeebag: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="134" rx="44" ry="6" fill="#e2e8f0"/>
+          <path d="M56 26 L124 26 L130 124 L50 124 Z" fill="#451a03" stroke="#78350f" stroke-width="2"/>
+          <rect x="58" y="48" width="64" height="44" rx="4" fill="#ffbe3b"/>
+          <text x="90" y="68" text-anchor="middle" fill="#451a03" font-size="11" font-weight="800">CAFÉ</text>
+          <text x="90" y="82" text-anchor="middle" fill="#451a03" font-size="9" font-weight="700">GOURMET 2KG</text>
+        </svg>`,
+        controller: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="126" rx="58" ry="7" fill="#e2e8f0"/>
+          <path d="M36 86 C38 56, 62 48, 90 48 C118 48, 142 56, 144 86 C146 108, 134 118, 122 108 L112 94 L68 94 L58 108 C46 118, 34 108, 36 86 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+          <path d="M62 78 L118 78 L112 94 L68 94 Z" fill="#0f172a"/>
+          <circle cx="72" cy="84" r="7" fill="#334155"/>
+          <circle cx="108" cy="84" r="7" fill="#334155"/>
+          <rect x="74" y="54" width="32" height="16" rx="3" fill="#e2e8f0"/>
+        </svg>`,
+        luggage: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <ellipse cx="90" cy="136" rx="38" ry="6" fill="#e2e8f0"/>
+          <path d="M78 36 L78 18 L102 18 L102 36" fill="none" stroke="#334155" stroke-width="4"/>
+          <rect x="56" y="36" width="68" height="86" rx="12" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+          <line x1="74" y1="48" x2="74" y2="110" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+          <line x1="90" y1="48" x2="90" y2="110" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+          <line x1="106" y1="48" x2="106" y2="110" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="68" cy="128" r="5" fill="#0f172a"/>
+          <circle cx="112" cy="128" r="5" fill="#0f172a"/>
+        </svg>`,
+      };
+      return svgs[type] || svgs.tv;
+    }
+
+    // 3) Catálogo de fallback (15 ofertas brasileiras realistas com descontos exatos)
+    const FALLBACK_OFFERS = [
+      {
+        id: 1,
+        titulo: 'iPhone 15 Apple 128GB Preto',
+        loja: 'Amazon',
+        categoria: 'Smartphones',
+        precoDe: 6249,
+        precoPor: 4499,
+        pagamento: 'R$ 4.499 à vista ou 10x sem juros',
+        veredito: 'VALE MUITO ✓',
+        vereditoTipo: 'aprovado',
+        seloInferior: 'Menor preço dos últimos 30 dias',
+        atualizadoMin: 2,
+        cupom: null,
+        icone: 'iphone',
+        quente: 98,
+        link: 'https://www.amazon.com.br/',
+        historico: [5699, 5499, 5299, 4999, 4899, 4799, 4499],
+      },
+      {
+        id: 2,
+        titulo: 'Fritadeira Elétrica Air Fryer Mondial 4L Family',
+        loja: 'Mercado Livre',
+        categoria: 'Casa & Cozinha',
+        precoDe: 549,
+        precoPor: 299,
+        pagamento: 'R$ 299 à vista',
+        veredito: 'SUPER OFERTA 🔥',
+        vereditoTipo: 'super',
+        seloInferior: 'Menor preço dos últimos 30 dias',
+        atualizadoMin: 12,
+        cupom: null,
+        icone: 'airfryer',
+        quente: 96,
+        link: 'https://www.mercadolivre.com.br/',
+        historico: [469, 429, 399, 389, 349, 339, 299],
+      },
+      {
+        id: 3,
+        titulo: 'Console PlayStation 5 Slim 1TB com Jogo',
+        loja: 'Shopee',
+        categoria: 'Games & Consoles',
+        precoDe: 4499,
+        precoPor: 3399,
+        pagamento: 'R$ 3.399 à vista ou 10x',
+        veredito: 'PREÇO HISTÓRICO ✓',
+        vereditoTipo: 'historico',
+        seloInferior: 'Menor preço dos últimos 60 dias',
+        atualizadoMin: 5,
+        cupom: null,
+        icone: 'ps5',
+        quente: 99,
+        link: 'https://shopee.com.br/',
+        historico: [4199, 3999, 3899, 3799, 3699, 3599, 3399],
+      },
+      {
+        id: 4,
+        titulo: 'Smart TV 55" 4K UHD Samsung Crystal',
+        loja: 'Magalu',
+        categoria: 'Eletrônicos',
+        precoDe: 3299,
+        precoPor: 2149,
+        pagamento: 'R$ 2.149 à vista',
+        veredito: 'VALE A PENA ✓',
+        vereditoTipo: 'aprovado',
+        seloInferior: 'Menor preço dos últimos 30 dias',
+        atualizadoMin: 15,
+        cupom: null,
+        icone: 'tv',
+        quente: 92,
+        link: 'https://www.magazineluiza.com.br/',
+        historico: [2999, 2899, 2699, 2599, 2499, 2299, 2149],
+      },
+      {
+        id: 5,
+        titulo: 'Fone de Ouvido Bluetooth JBL Tune 510BT Preto',
+        loja: 'Amazon',
+        categoria: 'Eletrônicos',
+        precoDe: 399,
+        precoPor: 239,
+        pagamento: 'R$ 239 à vista',
+        veredito: 'BARATO ✓',
+        vereditoTipo: 'aprovado',
+        seloInferior: 'Menor preço verificado',
+        atualizadoMin: 6,
+        cupom: null,
+        icone: 'headphone',
+        quente: 91,
+        link: 'https://www.amazon.com.br/',
+        historico: [349, 329, 299, 289, 279, 259, 239],
+      },
+      {
+        id: 6,
+        titulo: 'Notebook Gamer Acer Nitro V15 RTX 4050 16GB',
+        loja: 'Amazon',
+        categoria: 'Notebooks',
+        precoDe: 6499,
+        precoPor: 4299,
+        pagamento: 'R$ 4.299 à vista ou 12x sem juros',
+        veredito: 'VALE MUITO ✓',
+        vereditoTipo: 'aprovado',
+        seloInferior: 'Menor preço dos últimos 60 dias',
+        atualizadoMin: 8,
+        cupom: 'NOTE200',
+        icone: 'notebook',
+        quente: 97,
+        link: 'https://www.amazon.com.br/',
+        historico: [5999, 5699, 5299, 4999, 4799, 4599, 4299],
+      },
+      {
+        id: 7,
+        titulo: 'Passagem Ida e Volta São Paulo ↔ Nordeste (Flexível)',
+        loja: 'Magalu',
+        categoria: 'Viagens & Passagens',
+        precoDe: 1290,
+        precoPor: 498,
+        pagamento: 'R$ 498 em até 6x sem juros',
+        veredito: 'SUPER OFERTA 🔥',
+        vereditoTipo: 'super',
+        seloInferior: 'Menor preço dos últimos 30 dias',
+        atualizadoMin: 3,
+        cupom: null,
+        icone: 'flight',
+        quente: 95,
+        link: 'https://www.magazineluiza.com.br/',
+        historico: [1190, 990, 890, 790, 690, 580, 498],
+      },
+      {
+        id: 8,
+        titulo: 'Tênis Esportivo Ultraboost Corrida Masculino/Feminino',
+        loja: 'Magalu',
+        categoria: 'Moda & Calçados',
+        precoDe: 899,
+        precoPor: 449,
+        pagamento: 'R$ 449 à vista ou 6x sem juros',
+        veredito: 'VALE A PENA ✓',
+        vereditoTipo: 'aprovado',
+        seloInferior: 'Menor preço verificado',
+        atualizadoMin: 19,
+        cupom: 'MODA15',
+        icone: 'sneaker',
+        quente: 86,
+        link: 'https://www.magazineluiza.com.br/',
+        historico: [799, 699, 649, 599, 549, 499, 449],
+      },
+      {
+        id: 9,
+        titulo: 'Monitor Gamer 27" IPS 165Hz Full HD',
+        loja: 'Casas Bahia',
+        categoria: 'Eletrônicos',
+        precoDe: 1499,
+        precoPor: 899,
+        pagamento: 'R$ 899 no Pix ou 10x sem juros',
+        veredito: 'BARATO ✓',
+        vereditoTipo: 'aprovado',
+        seloInferior: 'Menor preço dos últimos 30 dias',
+        atualizadoMin: 24,
+        cupom: null,
+        icone: 'monitor',
+        quente: 89,
+        link: 'https://www.casasbahia.com.br/',
+        historico: [1399, 1299, 1199, 1099, 1049, 979, 899],
+      },
+      {
+        id: 10,
+        titulo: 'Cafeteira Expresso Nespresso Vertuo Pop',
+        loja: 'Mercado Livre',
+        categoria: 'Casa & Cozinha',
+        precoDe: 699,
+        precoPor: 279,
+        pagamento: 'R$ 279 à vista',
+        veredito: 'PREÇO HISTÓRICO ✓',
+        vereditoTipo: 'historico',
+        seloInferior: 'Menor preço dos últimos 60 dias',
+        atualizadoMin: 10,
+        cupom: 'CAFE50',
+        icone: 'coffee',
+        quente: 94,
+        link: 'https://www.mercadolivre.com.br/',
+        historico: [649, 599, 529, 449, 399, 329, 279],
+      },
+      {
+        id: 11,
+        titulo: 'SSD NVMe M.2 1TB Leitura 3500MB/s',
+        loja: 'AliExpress',
+        categoria: 'Notebooks',
+        precoDe: 499,
+        precoPor: 189,
+        pagamento: 'R$ 189 com impostos inclusos',
+        veredito: 'SUPER OFERTA 🔥',
+        vereditoTipo: 'super',
+        seloInferior: 'Menor preço verificado',
+        atualizadoMin: 7,
+        cupom: 'ALI30',
+        icone: 'ssd',
+        quente: 93,
+        link: 'https://pt.aliexpress.com/',
+        historico: [429, 379, 329, 289, 259, 229, 189],
+      },
+      {
+        id: 12,
+        titulo: 'Smartphone Galaxy S24 FE 256GB 5G',
+        loja: 'Casas Bahia',
+        categoria: 'Smartphones',
+        precoDe: 3999,
+        precoPor: 2599,
+        pagamento: 'R$ 2.599 à vista ou 10x sem juros',
+        veredito: 'VALE MUITO ✓',
+        vereditoTipo: 'aprovado',
+        seloInferior: 'Menor preço dos últimos 30 dias',
+        atualizadoMin: 16,
+        cupom: null,
+        icone: 'galaxy',
+        quente: 90,
+        link: 'https://www.casasbahia.com.br/',
+        historico: [3599, 3399, 3199, 2999, 2899, 2749, 2599],
+      },
+      {
+        id: 13,
+        titulo: 'Kit Café Gourmet em Grãos 2kg Torra Média',
+        loja: 'Shopee',
+        categoria: 'Supermercado',
+        precoDe: 199,
+        precoPor: 119,
+        pagamento: 'R$ 119 com frete grátis',
+        veredito: 'BARATO ✓',
+        vereditoTipo: 'aprovado',
+        seloInferior: 'Menor preço verificado',
+        atualizadoMin: 31,
+        cupom: 'FRETE10',
+        icone: 'coffeebag',
+        quente: 81,
+        link: 'https://shopee.com.br/',
+        historico: [189, 179, 169, 159, 149, 129, 119],
+      },
+      {
+        id: 14,
+        titulo: 'Controle Sem Fio DualSense PS5 Branco',
+        loja: 'Amazon',
+        categoria: 'Games & Consoles',
+        precoDe: 499,
+        precoPor: 299,
+        pagamento: 'R$ 299 à vista ou 6x sem juros',
+        veredito: 'VALE A PENA ✓',
+        vereditoTipo: 'aprovado',
+        seloInferior: 'Menor preço dos últimos 30 dias',
+        atualizadoMin: 14,
+        cupom: null,
+        icone: 'controller',
+        quente: 88,
+        link: 'https://www.amazon.com.br/',
+        historico: [449, 419, 399, 379, 349, 329, 299],
+      },
+      {
+        id: 15,
+        titulo: 'Mala de Bordo Rígida 360° 10kg Padrão ANAC',
+        loja: 'AliExpress',
+        categoria: 'Viagens & Passagens',
+        precoDe: 389,
+        precoPor: 159,
+        pagamento: 'R$ 159 à vista',
+        veredito: 'PREÇO HISTÓRICO ✓',
+        vereditoTipo: 'historico',
+        seloInferior: 'Menor preço dos últimos 60 dias',
+        atualizadoMin: 22,
+        cupom: 'VIAJA20',
+        icone: 'luggage',
+        quente: 85,
+        link: 'https://pt.aliexpress.com/',
+        historico: [349, 299, 269, 239, 219, 189, 159],
+      },
+    ];
+
+    const COUPONS_DATA = [
+      { loja: 'Amazon', code: 'NOTE200', desc: 'R$ 200 OFF em notebooks selecionados' },
+      { loja: 'Mercado Livre', code: 'CAFE50', desc: 'R$ 50 OFF em cafeteiras Nespresso' },
+      { loja: 'Shopee', code: 'FRETE10', desc: 'R$ 10 OFF + frete grátis no app' },
+      { loja: 'Magalu', code: 'MODA15', desc: '15% OFF em tênis e esportivos' },
+      { loja: 'AliExpress', code: 'ALI30', desc: 'R$ 30 OFF em compras acima de R$ 150' },
+      { loja: 'AliExpress', code: 'VIAJA20', desc: 'R$ 20 OFF em malas e acessórios' },
+    ];
+
+    const STORES = ['Amazon', 'Mercado Livre', 'Shopee', 'Magalu', 'AliExpress', 'Casas Bahia'];
+
+    const STORE_BADGE_STYLES = {
+      'Amazon': 'bg-[#1d4ed8] text-white',
+      'Mercado Livre': 'bg-[#facc15] text-[#0f172a]',
+      'Shopee': 'bg-[#ee4d2d] text-white',
+      'Magalu': 'bg-[#0284c7] text-white',
+      'AliExpress': 'bg-[#e11d48] text-white',
+      'Casas Bahia': 'bg-[#1e40af] text-white',
+    };
+
+    const CATEGORIES = [
+      { id: 'Todas', label: 'Todas', icon: '✨' },
+      { id: 'Smartphones', label: 'Smartphones', icon: '📱' },
+      { id: 'Notebooks', label: 'Notebooks', icon: '💻' },
+      { id: 'Eletrônicos', label: 'Eletrônicos', icon: '📺' },
+      { id: 'Casa & Cozinha', label: 'Casa & Cozinha', icon: '🍳' },
+      { id: 'Games & Consoles', label: 'Games & Consoles', icon: '🎮' },
+      { id: 'Viagens & Passagens', label: 'Viagens & Passagens', icon: '✈️' },
+      { id: 'Moda & Calçados', label: 'Moda & Calçados', icon: '👟' },
+      { id: 'Supermercado', label: 'Supermercado', icon: '🛒' },
+    ];
+
+    // Estado da aplicação
+    let allOffers = [...FALLBACK_OFFERS];
+    let state = {
+      search: '',
+      category: 'Todas',
+      stores: new Set(),
+      minDiscount: 0,
+      priceRanges: new Set(),
+      verdicts: new Set(),
+      sort: 'quentes',
+    };
+
+    let favorites = JSON.parse(localStorage.getItem('vp_favorites') || '[]');
+    let alerts = JSON.parse(localStorage.getItem('vp_alerts') || '[]');
+
+    // Utilitários
+    function formatBRL(value) {
+      return Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    function calcDiscount(de, por) {
+      if (!de || de <= por) return 0;
+      return Math.round(((de - por) / de) * 100);
+    }
+
+    // Carregar ./ofertas.json se existir
+    async function loadOffersData() {
+      try {
+        const res = await fetch('./ofertas.json', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json) && json.length > 0) {
+            allOffers = json;
+            const badge = document.getElementById('data-source-badge');
+            if (badge) {
+              badge.textContent = '● Atualizado via ofertas.json';
+              badge.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300';
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback silencioso para os dados embutidos
+      }
+      renderOffers();
+    }
+
+    // Renderizar Logo em todos os slots
+    function renderLogos() {
+      document.querySelectorAll('[data-logo-slot]').forEach((el) => {
+        const isFooter = el.getAttribute('data-logo-slot') === 'footer';
+        el.innerHTML = getLogoSVG(isFooter ? 'w-12 h-12' : 'w-11 h-11');
+      });
+    }
+
+    // Renderizar Categorias
+    function renderCategories() {
+      const container = document.getElementById('categories-container');
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const active = state.category === cat.id;
+        return `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            class="px-3.5 py-2 rounded-xl text-[12.5px] font-semibold flex items-center gap-1.5 transition-all border ${
+              active
+                ? 'bg-orange-500/20 border-[#ff7a18] text-white shadow-[0_0_16px_rgba(255,107,0,0.28)]'
+                : 'bg-[#131d31]/70 border-white/[0.06] text-slate-300 hover:text-white hover:border-white/20'
+            }"
+          >
+            <span aria-hidden="true">${cat.icon}</span>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Renderizar Checkboxes de Lojas na Sidebar
+    function renderStoreFilters() {
+      const el = document.getElementById('filter-stores');
+      el.innerHTML = STORES.map((store) => `
+        <label class="flex items-center gap-2.5 cursor-pointer hover:text-white">
+          <input
+            type="checkbox"
+            value="${store}"
+            ${state.stores.has(store) ? 'checked' : ''}
+            onchange="toggleStore('${store}')"
+            class="w-4 h-4 rounded border-slate-600 bg-[#131d31] accent-[#ff6b00]"
+          />
+          <span>${store}</span>
+        </label>
+      `).join('');
+    }
+
+    // Filtrar e Ordenar
+    function getFilteredOffers() {
+      const q = state.search.trim().toLowerCase();
+      let list = allOffers.filter((item) => {
+        const disc = calcDiscount(item.precoDe, item.precoPor);
+
+        if (q) {
+          const hay = `${item.titulo} ${item.loja} ${item.categoria} ${item.cupom || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (state.category !== 'Todas' && item.categoria !== state.category) return false;
+        if (state.stores.size > 0 && !state.stores.has(item.loja)) return false;
+        if (state.minDiscount > 0 && disc < state.minDiscount) return false;
+        if (state.priceRanges.size > 0) {
+          let match = false;
+          for (const range of state.priceRanges) {
+            const [min, max] = range.split('-').map(Number);
+            if (item.precoPor >= min && item.precoPor <= max) match = true;
+          }
+          if (!match) return false;
+        }
+        if (state.verdicts.size > 0 && !state.verdicts.has(item.vereditoTipo)) return false;
+        if (state.sort === 'cupons' && !item.cupom) return false;
+        return true;
+      });
+
+      if (state.sort === 'menor') {
+        list.sort((a, b) => a.precoPor - b.precoPor);
+      } else if (state.sort === 'recentes') {
+        list.sort((a, b) => a.atualizadoMin - b.atualizadoMin);
+      } else {
+        list.sort((a, b) => (b.quente || 0) - (a.quente || 0));
+      }
+      return list;
+    }
+
+    // Renderizar Grid de Ofertas
+    function renderOffers() {
+      const grid = document.getElementById('offers-grid');
+      const empty = document.getElementById('empty-state');
+      const countEl = document.getElementById('results-count');
+      const mobileCountEl = document.getElementById('mobile-results-count');
+
+      const filtered = getFilteredOffers();
+      const label = `${filtered.length} ${filtered.length === 1 ? 'oferta' : 'ofertas'}`;
+      countEl.textContent = label;
+      mobileCountEl.textContent = label;
+
+      updateActiveFilterIndicators();
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map((item) => {
+        const disc = calcDiscount(item.precoDe, item.precoPor);
+        const isFav = favorites.includes(item.id);
+        const storeCls = STORE_BADGE_STYLES[item.loja] || 'bg-slate-800 text-white';
+        const imgContent = item.imagem
+          ? `<img src="${item.imagem}" alt="${item.titulo}" class="w-full h-full object-contain p-2" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><div class="hidden w-full h-full">${getProductSVG(item.icone)}</div>`
+          : getProductSVG(item.icone);
+
+        return `
+          <article class="offer-card rounded-2xl overflow-hidden flex flex-col">
+            <!-- Área Branca do Produto -->
+            <div class="p-2.5 pb-0">
+              <div class="relative bg-white rounded-xl h-[168px] flex items-center justify-center p-2 overflow-hidden">
+                <span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-sm ${storeCls}">
+                  ${item.loja}
+                </span>
+                <button
+                  type="button"
+                  onclick="toggleFavorite(${item.id}, event)"
+                  class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-slate-100/90 hover:bg-rose-50 flex items-center justify-center shadow-sm transition-colors"
+                  aria-label="Favoritar ${item.titulo}"
+                >
+                  <svg class="w-4 h-4 ${isFav ? 'text-rose-500 fill-rose-500' : 'text-slate-400 hover:text-rose-400'}" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                </button>
+                <div class="w-full h-full cursor-pointer" onclick="openOfferModal(${item.id})">
+                  ${imgContent}
+                </div>
+              </div>
+            </div>
+
+            <!-- Parte Escura do Card -->
+            <div class="p-3.5 pt-3 flex-1 flex flex-col">
+              <!-- Badges -->
+              <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                <span class="px-2 py-0.5 rounded-full bg-[#ff6b00] text-white text-[10.5px] font-extrabold tracking-tight">
+                  -${disc}% OFF
+                </span>
+                <span class="px-2 py-0.5 rounded-full bg-[#064e3b] border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold tracking-tight">
+                  ${item.veredito}
+                </span>
+              </div>
+
+              <!-- Título -->
+              <h3 onclick="openOfferModal(${item.id})" class="text-[13.5px] font-bold text-white leading-snug line-clamp-2 min-h-[38px] cursor-pointer hover:text-amber-300 transition-colors mb-2.5">
+                ${item.titulo}
+              </h3>
+
+              <!-- Preço -->
+              <div class="mb-1 flex flex-wrap items-baseline gap-x-1.5">
+                <span class="text-[11.5px] text-slate-400">De <span class="line-through">R$ ${formatBRL(item.precoDe)}</span> por</span>
+                <span class="text-[18px] font-extrabold text-[#ffbe3b] tracking-tight">R$ ${formatBRL(item.precoPor)}</span>
+              </div>
+
+              <!-- Pagamento -->
+              <p class="text-[11.5px] text-slate-400 mb-2">${item.pagamento}</p>
+
+              <!-- Selo verde de menor preço -->
+              <p class="text-[11px] font-semibold text-emerald-400 flex items-center gap-1 mb-2.5">
+                <span>✓</span>
+                <span>${item.seloInferior}</span>
+              </p>
+
+              ${item.cupom ? `
+                <button
+                  type="button"
+                  onclick="copyText('${item.cupom}', 'Cupom ${item.cupom} copiado!')"
+                  class="mb-2.5 w-fit px-2.5 py-1 rounded-lg bg-amber-500/10 border border-dashed border-amber-400/50 text-amber-300 text-[11px] font-bold hover:bg-amber-500/20 transition-colors flex items-center gap-1.5"
+                >
+                  <span>🎟️ Cupom: ${item.cupom}</span>
+                  <span class="text-[10px] text-amber-200/80 underline">copiar</span>
+                </button>
+              ` : ''}
+
+              <div class="mt-auto">
+                <button
+                  type="button"
+                  onclick="openOfferModal(${item.id})"
+                  class="btn-orange-gradient w-full text-white text-[12.5px] font-extrabold py-2.5 rounded-lg uppercase tracking-wide flex items-center justify-center gap-1.5"
+                >
+                  <span>Ir para a oferta</span>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+                <p class="text-[10.5px] text-slate-500 mt-2">Atualizado há ${item.atualizadoMin} min</p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Interações de Busca e Filtros
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('btn-clear-search');
+
+    searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !state.search);
+      renderOffers();
+    });
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      state.search = searchInput.value;
+      renderOffers();
+      document.getElementById('ofertas-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function applyQuickSearch(term) {
+      searchInput.value = term;
+      state.search = term;
+      clearSearchBtn.classList.remove('hidden');
+      renderOffers();
+      document.getElementById('ofertas-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function clearSearch() {
+      searchInput.value = '';
+      state.search = '';
+      clearSearchBtn.classList.add('hidden');
+      renderOffers();
+    }
+
+    function selectCategory(cat) {
+      state.category = cat;
+      renderCategories();
+      renderOffers();
+    }
+
+    function toggleStore(store) {
+      if (state.stores.has(store)) state.stores.delete(store);
+      else state.stores.add(store);
+      renderOffers();
+    }
+
+    function toggleDiscount(val) {
+      state.minDiscount = state.minDiscount === val ? 0 : val;
+      document.querySelectorAll('.discount-pill').forEach((btn) => {
+        const active = Number(btn.dataset.discount) === state.minDiscount;
+        btn.className = active
+          ? 'discount-pill px-3 py-1.5 rounded-full text-[12px] font-bold border border-[#ff7a18] bg-[#ff6b00] text-white shadow'
+          : 'discount-pill px-3 py-1.5 rounded-full text-[12px] font-semibold border border-white/10 bg-[#131d31] text-slate-200 hover:border-orange-500/60 transition-all';
+      });
+      renderOffers();
+    }
+
+    function togglePriceRange(range) {
+      if (state.priceRanges.has(range)) state.priceRanges.delete(range);
+      else state.priceRanges.add(range);
+      renderOffers();
+    }
+
+    function toggleVerdict(v) {
+      if (state.verdicts.has(v)) state.verdicts.delete(v);
+      else state.verdicts.add(v);
+      renderOffers();
+    }
+
+    function setSort(sort) {
+      state.sort = sort;
+      document.querySelectorAll('.sort-tab').forEach((tab) => {
+        const active = tab.dataset.sort === sort;
+        tab.className = active
+          ? 'sort-tab shrink-0 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all bg-[#1e293b] text-white shadow'
+          : 'sort-tab shrink-0 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all text-slate-400 hover:text-white';
+      });
+      renderOffers();
+    }
+
+    function resetAllFilters() {
+      state = {
+        search: '',
+        category: 'Todas',
+        stores: new Set(),
+        minDiscount: 0,
+        priceRanges: new Set(),
+        verdicts: new Set(),
+        sort: 'quentes',
+      };
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderCategories();
+      renderStoreFilters();
+      document.querySelectorAll('.price-checkbox, .verdict-checkbox').forEach((cb) => (cb.checked = false));
+      toggleDiscount(0);
+      setSort('quentes');
+    }
+
+    function updateActiveFilterIndicators() {
+      const count =
+        state.stores.size +
+        (state.minDiscount > 0 ? 1 : 0) +
+        state.priceRanges.size +
+        state.verdicts.size +
+        (state.category !== 'Todas' ? 1 : 0) +
+        (state.search.trim() ? 1 : 0);
+      document.getElementById('btn-clear-filters').classList.toggle('hidden', count === 0);
+      const mobBadge = document.getElementById('mobile-filter-count');
+      mobBadge.textContent = count;
+      mobBadge.classList.toggle('hidden', count === 0);
+    }
+
+    function toggleMobileFilters() {
+      const sidebar = document.getElementById('filters-sidebar');
+      sidebar.classList.toggle('hidden');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function navigateSection(sec, event) {
+      if (event) event.preventDefault();
+      if (sec === 'quentes') {
+        setSort('quentes');
+        document.getElementById('ofertas-section').scrollIntoView({ behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function scrollToCategories() {
+      document.getElementById('categorias-bar').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Favoritos (localStorage)
+    function updateFavBadges() {
+      document.getElementById('fav-badge').textContent = favorites.length;
+      document.getElementById('fav-badge-mobile').textContent = favorites.length;
+    }
+
+    function toggleFavorite(id, event) {
+      if (event) event.stopPropagation();
+      const idx = favorites.indexOf(id);
+      if (idx > -1) {
+        favorites.splice(idx, 1);
+        showToast('Removido dos favoritos');
+      } else {
+        favorites.push(id);
+        showToast('Salvo nos seus favoritos! ❤️');
+      }
+      localStorage.setItem('vp_favorites', JSON.stringify(favorites));
+      updateFavBadges();
+      renderOffers();
+      renderFavoritesList();
+    }
+
+    function openFavoritesDrawer() {
+      renderFavoritesList();
+      document.getElementById('drawer-favoritos').classList.remove('hidden');
+    }
+
+    function closeFavoritesDrawer() {
+      document.getElementById('drawer-favoritos').classList.add('hidden');
+    }
+
+    function closeFavoritesOnBackdrop(e) {
+      if (e.target.id === 'drawer-favoritos') closeFavoritesDrawer();
+    }
+
+    function clearFavorites() {
+      favorites = [];
+      localStorage.setItem('vp_favorites', JSON.stringify(favorites));
+      updateFavBadges();
+      renderOffers();
+      renderFavoritesList();
+      showToast('Lista de favoritos limpa');
+    }
+
+    function renderFavoritesList() {
+      const container = document.getElementById('favorites-list');
+      const items = allOffers.filter((o) => favorites.includes(o.id));
+      if (items.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">Você ainda não favoritou nenhuma oferta.<br/>Clique no ❤️ em um card para salvar aqui.</div>`;
+        return;
+      }
+      container.innerHTML = items.map((item) => `
+        <div class="bg-[#131d31] border border-white/10 rounded-xl p-3 flex items-center gap-3">
+          <div class="w-16 h-16 bg-white rounded-lg p-1 shrink-0">${getProductSVG(item.icone)}</div>
+          <div class="flex-1 min-w-0">
+            <h4 onclick="closeFavoritesDrawer(); openOfferModal(${item.id})" class="text-xs font-bold text-white line-clamp-2 cursor-pointer hover:text-amber-300">${item.titulo}</h4>
+            <div class="text-sm font-extrabold text-[#ffbe3b] mt-1">R$ ${formatBRL(item.precoPor)}</div>
+          </div>
+          <button onclick="toggleFavorite(${item.id})" class="p-2 text-slate-400 hover:text-rose-400" title="Remover">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // Modal de Detalhes com Gráfico SVG de Histórico de Preço
+    function buildHistoryChartSVG(points) {
+      const w = 420;
+      const h = 110;
+      const padX = 24;
+      const padY = 18;
+      const min = Math.min(...points);
+      const max = Math.max(...points);
+      const span = Math.max(max - min, 1);
+
+      const coords = points.map((p, i) => {
+        const x = padX + (i / (points.length - 1)) * (w - padX * 2);
+        const y = h - padY - ((p - min) / span) * (h - padY * 2);
+        return { x, y, p };
+      });
+
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${h - padY} L${coords[0].x.toFixed(1)},${h - padY} Z`;
+      const last = coords[coords.length - 1];
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-28">
+          <defs>
+            <linearGradient id="chartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ff8c00" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#ff8c00" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="${areaPath}" fill="url(#chartGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#ff9e00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${coords.map((c, i) => `<circle cx="${c.x}" cy="${c.y}" r="${i === coords.length - 1 ? 5 : 3}" fill="${i === coords.length - 1 ? '#10b981' : '#ffbe3b'}" stroke="#0e1726" stroke-width="1.5"/>`).join('')}
+          <text x="${padX}" y="12" fill="#94a3b8" font-size="10">Maior: R$ ${formatBRL(max)}</text>
+          <text x="${last.x - 75}" y="${h - 4}" fill="#10b981" font-size="10" font-weight="bold">Hoje: R$ ${formatBRL(last.p)}</text>
+        </svg>
+      `;
+    }
+
+    function openOfferModal(id) {
+      const item = allOffers.find((o) => o.id === id);
+      if (!item) return;
+      const disc = calcDiscount(item.precoDe, item.precoPor);
+      const isFav = favorites.includes(item.id);
+      const storeCls = STORE_BADGE_STYLES[item.loja] || 'bg-slate-800 text-white';
+      const hist = item.historico && item.historico.length ? item.historico : [item.precoDe, item.precoDe * 0.9, item.precoPor * 1.15, item.precoPor];
+
+      document.getElementById('modal-detalhes-content').innerHTML = `
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${storeCls}">${item.loja}</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#ff6b00] text-white text-xs font-extrabold">-${disc}% OFF</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#064e3b] text-emerald-300 text-xs font-bold">${item.veredito}</span>
+          </div>
+          <button onclick="closeModal('modal-detalhes')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">✕</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center mb-5">
+          <div class="sm:col-span-5 bg-white rounded-2xl p-3 h-48 flex items-center justify-center">
+            ${getProductSVG(item.icone)}
+          </div>
+          <div class="sm:col-span-7">
+            <h3 class="text-lg sm:text-xl font-extrabold text-white leading-snug mb-3">${item.titulo}</h3>
+            <div class="text-xs text-slate-400">De <span class="line-through">R$ ${formatBRL(item.precoDe)}</span></div>
+            <div class="text-3xl font-extrabold text-[#ffbe3b] leading-none my-1">R$ ${formatBRL(item.precoPor)}</div>
+            <div class="text-xs text-slate-300 mb-3">${item.pagamento}</div>
+            ${item.cupom ? `
+              <button onclick="copyText('${item.cupom}', 'Cupom ${item.cupom} copiado!')" class="mb-3 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-dashed border-amber-400/60 text-amber-300 text-xs font-bold hover:bg-amber-500/25 transition-colors">
+                🎟️ Cupom: ${item.cupom} (clique para copiar)
+              </button>
+            ` : ''}
+            <div class="text-xs text-emerald-400 font-semibold">✓ ${item.seloInferior}</div>
+          </div>
+        </div>
+
+        <div class="bg-[#09101d] border border-white/10 rounded-xl p-4 mb-5">
+          <div class="flex items-center justify-between mb-1">
+            <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Histórico de Preço (30 dias)</h4>
+            <span class="text-[11px] text-emerald-400 font-semibold">Bom momento para comprar</span>
+          </div>
+          ${buildHistoryChartSVG(hist)}
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <a href="${item.link}" target="_blank" rel="noopener noreferrer" onclick="showToast('Abrindo oferta na loja parceira (${item.loja})...')" class="btn-orange-gradient flex-1 text-center text-white font-extrabold text-sm py-3 rounded-xl">
+            Ir para a loja parceira →
+          </a>
+          <button onclick="toggleFavorite(${item.id}); openOfferModal(${item.id});" class="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-bold text-white flex items-center justify-center gap-2">
+            <span>${isFav ? '❤️ Salvo' : '🤍 Favoritar'}</span>
+          </button>
+        </div>
+      `;
+      openModal('modal-detalhes');
+    }
+
+    // Cupons
+    function renderCouponsModal() {
+      document.getElementById('cupons-list').innerHTML = COUPONS_DATA.map((c) => `
+        <div class="bg-[#131d31] border border-white/10 rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10.5px] font-bold mb-2 ${STORE_BADGE_STYLES[c.loja] || 'bg-slate-700 text-white'}">${c.loja}</span>
+            <p class="text-xs text-slate-300 leading-relaxed">${c.desc}</p>
+          </div>
+          <button onclick="copyText('${c.code}', 'Cupom ${c.code} copiado!')" class="w-full py-2 px-3 rounded-lg bg-amber-500/10 border border-dashed border-amber-400/50 text-amber-300 text-xs font-extrabold hover:bg-amber-500/20 transition-colors flex items-center justify-between">
+            <span>${c.code}</span>
+            <span class="text-[10px] underline">Copiar</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Alertas de Preço
+    function handleAlertSubmit(e) {
+      e.preventDefault();
+      const prod = document.getElementById('alert-product').value.trim();
+      const price = Number(document.getElementById('alert-price').value);
+      const contact = document.getElementById('alert-contact').value.trim();
+      alerts.unshift({ id: Date.now(), prod, price, contact });
+      localStorage.setItem('vp_alerts', JSON.stringify(alerts));
+      e.target.reset();
+      renderAlertsList();
+      showToast('Alerta de preço criado com sucesso! 🔔');
+    }
+
+    function deleteAlert(id) {
+      alerts = alerts.filter((a) => a.id !== id);
+      localStorage.setItem('vp_alerts', JSON.stringify(alerts));
+      renderAlertsList();
+      showToast('Alerta removido');
+    }
+
+    function renderAlertsList() {
+      const container = document.getElementById('alerts-list');
+      if (alerts.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500">Nenhum alerta cadastrado ainda.</p>`;
+        return;
+      }
+      container.innerHTML = alerts.map((a) => `
+        <div class="flex items-center justify-between bg-[#131d31] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs">
+          <div>
+            <div class="font-bold text-white">${a.prod}</div>
+            <div class="text-slate-400">Alvo: <span class="text-emerald-400 font-bold">R$ ${formatBRL(a.price)}</span> • ${a.contact}</div>
+          </div>
+          <button onclick="deleteAlert(${a.id})" class="p-1.5 text-slate-400 hover:text-rose-400">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // Auth Modal
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-submit-btn').textContent = isLogin ? 'Entrar' : 'Criar conta';
+      document.getElementById('auth-tab-login').className = isLogin
+        ? 'py-2 text-xs font-bold rounded-lg bg-[#ff6b00] text-white'
+        : 'py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white';
+      document.getElementById('auth-tab-signup').className = !isLogin
+        ? 'py-2 text-xs font-bold rounded-lg bg-[#ff6b00] text-white'
+        : 'py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white';
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      closeModal('modal-auth');
+      showToast('Acesso simulado com sucesso! (modo demonstração)');
+    }
+
+    // JSON Preview & Download
+    function getSampleJsonString() {
+      return JSON.stringify(FALLBACK_OFFERS.slice(0, 3), null, 2);
+    }
+
+    function copySampleJson() {
+      copyText(JSON.stringify(FALLBACK_OFFERS, null, 2), 'Exemplo ofertas.json copiado!');
+    }
+
+    function downloadSampleJson() {
+      const blob = new Blob([JSON.stringify(FALLBACK_OFFERS, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ofertas.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Download de ofertas.json iniciado!');
+    }
+
+    // Modais genéricos
+    function openModal(id) {
+      if (id === 'modal-cupons') renderCouponsModal();
+      if (id === 'modal-alerta') renderAlertsList();
+      if (id === 'modal-json') {
+        document.getElementById('json-preview').textContent = getSampleJsonString();
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    // Copiar texto (compatível com iframes)
+    function copyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Copiado!');
+      } catch (err) {
+        showToast('Não foi possível copiar.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Toast animado
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'animate-modal pointer-events-auto bg-[#0e1726] border border-orange-500/50 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#ff9e00] shrink-0"></span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    // Fechar modais com ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.add('hidden'));
+        closeFavoritesDrawer();
+      }
+    });
+
+    // Inicialização
+    renderLogos();
+    renderCategories();
+    renderStoreFilters();
+    updateFavBadges();
+    loadOffersData();
+  </script>
+</body>
+</html>
